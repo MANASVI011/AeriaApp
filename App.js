@@ -1,20 +1,58 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+"use client"
+
+import { useEffect, useState } from "react"
+import { StatusBar } from "expo-status-bar"
+import { SafeAreaProvider } from "react-native-safe-area-context"
+import { NavigationContainer } from "@react-navigation/native"
+import { createStackNavigator } from "@react-navigation/stack"
+import AsyncStorage from "@react-native-async-storage/async-storage"
+
+// Import screens
+import SplashScreen from "./src/screens/SplashScreen"
+import AuthNavigator from "./src/navigation/AuthNavigator"
+import MainNavigator from "./src/navigation/MainNavigator"
+
+const RootStack = createStackNavigator()
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-}
+  const [isLoading, setIsLoading] = useState(true)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+  useEffect(() => {
+    // Check if user is logged in
+    const checkLoginStatus = async () => {
+      try {
+        const userToken = await AsyncStorage.getItem("userToken")
+        setIsAuthenticated(userToken !== null)
+      } catch (e) {
+        console.log("Failed to get token")
+      }
+
+      // Simulate loading time
+      setTimeout(() => {
+        setIsLoading(false)
+      }, 2000)
+    }
+
+    checkLoginStatus()
+  }, [])
+
+  if (isLoading) {
+    return <SplashScreen />
+  }
+
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StatusBar style="auto" />
+        <RootStack.Navigator screenOptions={{ headerShown: false }}>
+          {isAuthenticated ? (
+            <RootStack.Screen name="Main" component={MainNavigator} />
+          ) : (
+            <RootStack.Screen name="Auth" component={AuthNavigator} />
+          )}
+        </RootStack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
+  )
+}
