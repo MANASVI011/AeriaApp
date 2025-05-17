@@ -38,18 +38,19 @@ const styles = StyleSheet.create({
   },
   label: {
     ...FONTS.h4,
-    color: COLORS.gray70,
+    color: COLORS.white, // Changed to white for better visibility on dark background
     marginBottom: 8,
   },
   inputContainer: {
     width: "100%",
     height: 56,
     borderWidth: 1,
-    borderColor: COLORS.gray30,
+    borderColor: COLORS.gray50,
     borderRadius: 15,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.1)", // Semi-transparent background
   },
   inputError: {
     borderColor: COLORS.error,
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: "100%",
     ...FONTS.body3,
-    color: COLORS.gray80,
+    color: COLORS.white, // Changed to white for better visibility
   },
   errorText: {
     color: COLORS.error,

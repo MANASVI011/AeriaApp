@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import {
   View,
   Text,
@@ -10,20 +10,25 @@ import {
   Platform,
   ScrollView,
   Alert,
+  Dimensions,
 } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { Ionicons } from "@expo/vector-icons"
 import * as LocalAuthentication from "expo-local-authentication"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { Video } from "expo-av"
 
 import { COLORS, FONTS } from "../constants/theme"
 import CustomInput from "../components/CustomInput"
 import CustomButton from "../components/CustomButton"
 
+const { width, height } = Dimensions.get("window")
+
 const LoginScreen = ({ navigation }) => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
+  const videoRef = useRef(null)
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -84,64 +89,95 @@ const LoginScreen = ({ navigation }) => {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <Text style={styles.logoText}>A</Text>
-            </View>
-            <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Sign in to continue</Text>
-          </View>
+    <View style={styles.container}>
+      {/* Video Background */}
+      <Video
+        ref={videoRef}
+        source={require("../../assets/background-video.mp4")} // You'll need to add your video file to the assets folder
+        style={styles.backgroundVideo}
+        resizeMode="cover"
+        shouldPlay
+        isLooping
+        isMuted
+      />
 
-          <View style={styles.formContainer}>
-            <CustomInput
-              value={email}
-              setValue={setEmail}
-              placeholder="Email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
+      {/* Dark Overlay */}
+      <View style={styles.overlay} />
 
-            <CustomInput value={password} setValue={setPassword} placeholder="Password" secureTextEntry />
-
-            <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate("ForgotPassword")}>
-              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-            </TouchableOpacity>
-
-            <CustomButton text="Sign In" onPress={handleLogin} loading={loading} />
-
-            <View style={styles.orContainer}>
-              <View style={styles.line} />
-              <Text style={styles.orText}>OR</Text>
-              <View style={styles.line} />
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardView}>
+          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <View style={styles.header}>
+              <View style={styles.logoContainer}>
+                <Text style={styles.logoText}>A</Text>
+              </View>
+              <Text style={styles.title}>Welcome Back</Text>
+              <Text style={styles.subtitle}>Sign in to continue</Text>
             </View>
 
-            <TouchableOpacity style={styles.faceIdButton} onPress={handleFaceIDLogin}>
-              <Ionicons name="face-recognition-outline" size={24} color={COLORS.primary} />
-              <Text style={styles.faceIdText}>Sign in with Face ID</Text>
-            </TouchableOpacity>
-          </View>
+            <View style={styles.formContainer}>
+              <CustomInput
+                value={email}
+                setValue={setEmail}
+                placeholder="Email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Don't have an account?</Text>
-            <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
-              <Text style={styles.signupText}>Sign Up</Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+              <CustomInput value={password} setValue={setPassword} placeholder="Password" secureTextEntry />
+
+              <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate("ForgotPassword")}>
+                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+              </TouchableOpacity>
+
+              <CustomButton text="Sign In" onPress={handleLogin} loading={loading} />
+
+              <View style={styles.orContainer}>
+                <View style={styles.line} />
+                <Text style={styles.orText}>OR</Text>
+                <View style={styles.line} />
+              </View>
+
+              <TouchableOpacity style={styles.faceIdButton} onPress={handleFaceIDLogin}>
+                <Ionicons name="face-recognition-outline" size={24} color={COLORS.primary} />
+                <Text style={styles.faceIdText}>Sign in with Face ID</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>Don't have an account?</Text>
+              <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
+                <Text style={styles.signupText}>Sign Up</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  backgroundVideo: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    width,
+    height,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0.65)", // Dark overlay to make content readable
+  },
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.white,
   },
-  container: {
+  keyboardView: {
     flex: 1,
   },
   scrollContent: {
@@ -169,12 +205,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...FONTS.h1,
-    color: COLORS.gray80,
+    color: COLORS.white, // Changed to white for better contrast against dark background
     marginBottom: 8,
   },
   subtitle: {
     ...FONTS.body3,
-    color: COLORS.gray50,
+    color: COLORS.gray20, // Lighter gray for better visibility on dark background
   },
   formContainer: {
     marginBottom: 30,
@@ -195,11 +231,11 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: COLORS.gray20,
+    backgroundColor: COLORS.gray50, // Darker line for visibility
   },
   orText: {
     ...FONTS.body4,
-    color: COLORS.gray50,
+    color: COLORS.gray20, // Lighter gray for better visibility
     marginHorizontal: 10,
   },
   faceIdButton: {
@@ -208,8 +244,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     height: 56,
     borderWidth: 1,
-    borderColor: COLORS.gray30,
+    borderColor: COLORS.gray50,
     borderRadius: 15,
+    backgroundColor: "rgba(255, 255, 255, 0.1)", // Semi-transparent background
   },
   faceIdText: {
     ...FONTS.h4,
@@ -224,7 +261,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     ...FONTS.body4,
-    color: COLORS.gray50,
+    color: COLORS.gray20, // Lighter gray for better visibility
   },
   signupText: {
     ...FONTS.h4,
