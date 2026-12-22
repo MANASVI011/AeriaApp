@@ -2,6 +2,10 @@
 
 AeriaApp is an Expo / React Native sample app for iOS, Android, and web.
 
+**Live web app:** [https://aeriaapp.vercel.app](https://aeriaapp.vercel.app)
+
+Vercel team access protection may require signing in to view it.
+
 > **Demo authentication:** Sign in accepts any non-empty email and password. Authentication and app data are simulated locally; there is no production backend. Do not enter real passwords or payment details.
 
 ## Run locally
