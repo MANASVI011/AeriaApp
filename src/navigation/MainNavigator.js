@@ -28,10 +28,12 @@ const HomeStackNavigator = () => {
   )
 }
 
-const ProfileStackNavigator = () => {
+const ProfileStackNavigator = ({ onLogout }) => {
   return (
     <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
-      <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
+      <ProfileStack.Screen name="ProfileMain">
+        {(props) => <ProfileScreen {...props} onLogout={onLogout} />}
+      </ProfileStack.Screen>
       <ProfileStack.Screen name="Settings" component={SettingsScreen} />
     </ProfileStack.Navigator>
   )
@@ -46,7 +48,7 @@ const HistoryStackNavigator = () => {
   )
 }
 
-const MainNavigator = () => {
+const MainNavigator = ({ onLogout }) => {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -78,7 +80,9 @@ const MainNavigator = () => {
     >
       <Tab.Screen name="Home" component={HomeStackNavigator} />
       <Tab.Screen name="History" component={HistoryStackNavigator} />
-      <Tab.Screen name="Profile" component={ProfileStackNavigator} />
+      <Tab.Screen name="Profile">
+        {() => <ProfileStackNavigator onLogout={onLogout} />}
+      </Tab.Screen>
     </Tab.Navigator>
   )
 }

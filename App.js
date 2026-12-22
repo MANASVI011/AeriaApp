@@ -47,9 +47,13 @@ export default function App() {
         <StatusBar style="auto" />
         <RootStack.Navigator screenOptions={{ headerShown: false }}>
           {isAuthenticated ? (
-            <RootStack.Screen name="Main" component={MainNavigator} />
+            <RootStack.Screen name="Main">
+              {() => <MainNavigator onLogout={() => setIsAuthenticated(false)} />}
+            </RootStack.Screen>
           ) : (
-            <RootStack.Screen name="Auth" component={AuthNavigator} />
+            <RootStack.Screen name="Auth">
+              {() => <AuthNavigator onLogin={() => setIsAuthenticated(true)} />}
+            </RootStack.Screen>
           )}
         </RootStack.Navigator>
       </NavigationContainer>

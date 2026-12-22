@@ -7,7 +7,7 @@ import ForgotPasswordScreen from "../screens/ForgotPasswordScreen"
 
 const Stack = createStackNavigator()
 
-const AuthNavigator = () => {
+const AuthNavigator = ({ onLogin }) => {
   return (
     <Stack.Navigator
       initialRouteName="Login"
@@ -15,7 +15,9 @@ const AuthNavigator = () => {
         headerShown: false,
       }}
     >
-      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Login">
+        {(props) => <LoginScreen {...props} onLogin={onLogin} />}
+      </Stack.Screen>
       <Stack.Screen name="Signup" component={SignupScreen} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </Stack.Navigator>

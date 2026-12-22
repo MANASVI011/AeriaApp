@@ -7,16 +7,11 @@ import { COLORS, FONTS } from "../constants/theme"
 import { currentUser } from "../utils/mockData"
 import UserAvatar from "../components/UserAvatar"
 
-const ProfileScreen = ({ navigation }) => {
+const ProfileScreen = ({ navigation, onLogout }) => {
   const handleLogout = async () => {
     // Clear auth token
     await AsyncStorage.removeItem("userToken")
-
-    // Navigate to Auth stack
-    navigation.reset({
-      index: 0,
-      routes: [{ name: "Auth" }],
-    })
+    onLogout()
   }
 
   return (

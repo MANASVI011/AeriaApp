@@ -24,32 +24,29 @@ import CustomButton from "../components/CustomButton"
 
 const { width, height } = Dimensions.get("window")
 
-const LoginScreen = ({ navigation }) => {
+const LoginScreen = ({ navigation, onLogin }) => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const videoRef = useRef(null)
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       Alert.alert("Error", "Please fill in all fields")
       return
     }
 
     setLoading(true)
 
-    // Simulate API call
-    setTimeout(async () => {
-      setLoading(false)
-
-      // Store token (in a real app, this would come from your backend)
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
       await AsyncStorage.setItem("userToken", "dummy-auth-token")
-      // Force app to reload and check authentication status
-      navigation.reset({
-        index: 0,
-        routes: [{ name: "Auth" }],
-      })
-    }, 1500)
+      onLogin()
+    } catch (error) {
+      Alert.alert("Error", "Unable to sign in. Please try again.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleFaceIDLogin = async () => {
@@ -76,12 +73,7 @@ const LoginScreen = ({ navigation }) => {
       if (result.success) {
         // Store token (in a real app, this would come from your backend)
         await AsyncStorage.setItem("userToken", "dummy-auth-token")
-
-        // Force app to reload and check authentication status
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "Auth" }],
-        })
+        onLogin()
       }
     } catch (error) {
       Alert.alert("Error", "Authentication failed. Please try again.")
